@@ -25,7 +25,7 @@ export interface ProductLabel {
   template: `
     @let l = label();
     <div
-      class="w-[100mm] h-[49.5mm] overflow-hidden border border-print-ink bg-print-bg text-print-ink flex flex-col px-[2mm] pb-[2mm] pt-[1mm]"
+      class="w-[100mm] h-[70mm] overflow-hidden border border-print-ink bg-print-bg text-print-ink flex flex-col px-[2mm] pb-[2mm] pt-[1mm]"
     >
       <div
         class="shrink-0 flex justify-between items-center gap-[2mm] border-b border-print-ink pb-[0.8mm]"

@@ -52,3 +52,50 @@ Imprima **uma** etiqueta. Se o conteúdo sair alinhado dentro dela, está corret
 | Deslocamento aumenta a cada etiqueta                              | Medida do papel diferente da etiqueta física | Medir a etiqueta com régua e corrigir largura/altura no papel criado |
 | Deslocamento vertical                                             | Margem ou escala errada no diálogo           | Margens "Nenhuma" e escala 100%                                      |
 | Saída rotacionada                                                 | Orientação                                   | Alternar Retrato/Paisagem                                            |
+
+---
+
+## 5. Alterar o tamanho da etiqueta no código
+
+Se precisar usar etiquetas de tamanho diferente (ex.: 100 × 70 mm), altere **dois arquivos** no frontend (`wms-app`):
+
+### 5.1 Tamanho da página de impressão (`@page`)
+
+**Arquivo:** `wms-app/src/styles.css`
+
+```css
+@page etiqueta {
+  size: 100mm 70mm;   /* largura altura */
+  margin: 0;
+}
+```
+
+> O seletor `@page etiqueta` é aplicado via `class="printing-isolated"` no componente de impressão. O primeiro valor é a **largura**, o segundo a **altura**.
+
+### 5.2 Altura do cartão da etiqueta (componente)
+
+**Arquivo:** `wms-app/src/app/features/packing-label/components/label-card.ts`
+
+```ts
+// Linha ~28 no template
+<div class="w-[100mm] h-[70mm] overflow-hidden border border-print-ink ...">
+```
+
+> A largura `w-[100mm]` deve bater com o `size` do `@page`. A altura `h-[70mm]` deve ser **idêntica** à altura do `@page` (ou 0.5 mm menor se houver borda).
+
+### 5.3 Checklist ao mudar o tamanho
+
+| Passo | Onde | Exemplo (100 × 70 mm) |
+|-------|------|------------------------|
+| 1. Criar papel no driver da impressora | Windows → Preferências de impressão | Largura 100 mm, Altura 70 mm |
+| 2. Calibrar sensor (FEED 2×) | Impressora | Ver item 2 |
+| 3. Ajustar `@page etiqueta` | `styles.css` | `size: 100mm 70mm;` |
+| 4. Ajustar altura do `.label-card` | `label-card.ts` | `h-[70mm]` |
+| 5. Testar impressão de uma etiqueta | App → Etiquetas | Conferir alinhamento |
+
+### 5.4 Aproveitando espaço extra (opcional)
+
+Se aumentar a altura, o layout usa `grow` na área central (endereço, produto, observação). Para aproveitar melhor:
+
+- **Código de barras maior:** `class="w-full h-[7mm]"` → `h-[12mm]` (no `app-barcode`)
+- **Mais linhas de texto:** `line-clamp-2` → `line-clamp-4` no endereço, produto e observação

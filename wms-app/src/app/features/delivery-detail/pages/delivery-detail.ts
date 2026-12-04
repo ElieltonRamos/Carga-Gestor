@@ -29,6 +29,7 @@ import {
   unlinkClient,
   toClientDto,
 } from '../../../shared/utils/client-form';
+import { NotificationService } from '../../../shared/toastr/notification.service';
 
 @Component({
   selector: 'app-delivery-detail',
@@ -43,6 +44,7 @@ export class DeliveryDetail {
   private readonly companyService = inject(CompanyService);
   private readonly printService = inject(PrintService);
   protected readonly logoStorage = inject(LogoStorage);
+  private readonly notification = inject(NotificationService);
   companyName = signal('');
 
   loading = signal(true);
@@ -79,7 +81,10 @@ export class DeliveryDetail {
         const delivery = this.originalDelivery();
         if (delivery) this.loadDelivery(delivery);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.loading.set(false);
+        this.notification.error('Não foi possível carregar a entrega.');
+      },
     });
     firstValueFrom(this.companyService.get())
       .then((c) => this.companyName.set(c.tradeName || c.name))
@@ -148,6 +153,7 @@ export class DeliveryDetail {
   async save(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.notification.warning('Preencha os campos obrigatórios antes de salvar.');
       return;
     }
 
@@ -164,10 +170,13 @@ export class DeliveryDetail {
         }),
       );
       this.cargo.set(updated);
+      this.notification.success('Alterações salvas.');
       const delivery = this.originalDelivery();
       if (delivery) this.loadDelivery(delivery);
     } catch (error) {
-      this.errorMessage.set(this.extractErrorMessage(error));
+      const message = this.extractErrorMessage(error);
+      this.errorMessage.set(message);
+      this.notification.error(message);
     } finally {
       this.isSaving.set(false);
     }

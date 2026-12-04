@@ -24,6 +24,7 @@ import {
   unlinkClient,
   toClientDto,
 } from '../../../shared/utils/client-form';
+import { NotificationService } from '../../../shared/toastr/notification.service';
 
 type Phase = 'config' | 'wizard' | 'done';
 type CargoConfig = Omit<CreateCargoDto, 'deliveries'> & { totalDestinations: number };
@@ -49,6 +50,7 @@ export class CargoRegistration {
   private readonly cargosService = inject(CargosService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly notification = inject(NotificationService);
   protected readonly volumesPerUnit = volumesPerUnit;
 
   readonly steps = ['Configuração Inicial', 'Entregas', 'Resumo Final'];
@@ -159,6 +161,7 @@ export class CargoRegistration {
   startCargo(): void {
     if (this.cargoConfigForm.invalid) {
       this.cargoConfigForm.markAllAsTouched();
+      this.notification.warning('Preencha os campos obrigatórios da configuração.');
       return;
     }
 
@@ -167,9 +170,9 @@ export class CargoRegistration {
     const minDestinations = this.currentIndex() + 1;
 
     if (resuming && value.totalDestinations! < minDestinations) {
-      this.configError.set(
-        `Há ${this.currentIndex()} entrega(s) já preenchida(s) e a atual em edição. O número de destinos deve ser no mínimo ${minDestinations}.`,
-      );
+      const message = `Há ${this.currentIndex()} entrega(s) já preenchida(s) e a atual em edição. O número de destinos deve ser no mínimo ${minDestinations}.`;
+      this.configError.set(message);
+      this.notification.warning(message);
       return;
     }
 
@@ -219,6 +222,7 @@ export class CargoRegistration {
   async confirmDelivery(): Promise<void> {
     if (this.deliveryForm.invalid) {
       this.deliveryForm.markAllAsTouched();
+      this.notification.warning('Preencha os campos obrigatórios da entrega.');
       return;
     }
 
@@ -243,9 +247,12 @@ export class CargoRegistration {
         this.cargosService.create({ ...header, deliveries: [...this.drafts(), delivery] }),
       );
       this.cargo.set(cargo);
+      this.notification.success('Carga criada com sucesso.');
       this.phase.set('done');
     } catch (error) {
-      this.errorMessage.set(this.extractErrorMessage(error));
+      const message = this.extractErrorMessage(error);
+      this.errorMessage.set(message);
+      this.notification.error(message);
     } finally {
       this.isSaving.set(false);
     }

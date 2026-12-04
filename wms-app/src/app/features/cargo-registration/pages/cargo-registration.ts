@@ -16,6 +16,7 @@ import {
   createItemGroup,
   releaseVolumes,
   unlinkProduct,
+  volumesPerUnit,
 } from '../../../shared/utils/item-form';
 import {
   applyClient,
@@ -48,6 +49,7 @@ export class CargoRegistration {
   private readonly cargosService = inject(CargosService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  protected readonly volumesPerUnit = volumesPerUnit;
 
   readonly steps = ['Configuração Inicial', 'Entregas', 'Resumo Final'];
 
@@ -310,7 +312,7 @@ export class CargoRegistration {
         productId: item.productId ?? undefined,
         product: item.product!,
         quantity: item.quantity!,
-        volumeCount: item.volumeCount ?? undefined,
+        volumeCount: item.volumeCount != null ? item.volumeCount * item.quantity! : undefined,
         weight: item.weight ?? null,
         notes: item.notes || undefined,
       })),

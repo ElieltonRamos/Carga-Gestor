@@ -640,7 +640,7 @@
             <td class="py-2">{{ item.code || '—' }}</td>
             <td class="py-2 font-bold">{{ item.product }}</td>
             <td class="py-2 text-right">{{ item.quantity }}</td>
-            <td class="py-2 text-right">{{ item.volumeCount ?? '—' }}</td>
+            <td class="py-2 text-right">{{ volumesPerUnit(item) ?? '—' }}</td>
             <td class="py-2 text-right">{{ item.weight ?? '—' }}kg</td>
             <td class="py-2">{{ item.notes || '—' }}</td>
           </tr>

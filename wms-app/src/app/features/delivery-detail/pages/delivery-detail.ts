@@ -20,6 +20,7 @@ import {
   createItemGroup,
   releaseVolumes,
   unlinkProduct,
+  volumesPerUnit,
 } from '../../../shared/utils/item-form';
 import { toDeliveryDto } from '../../../shared/utils/delivery-payload';
 import {
@@ -113,12 +114,13 @@ export class DeliveryDetail {
     if (!cargo || !delivery) return [];
     return delivery.items.flatMap((item) => {
       const total = item.volumeCount ?? 1;
+      const perUnit = volumesPerUnit(item) ?? 1;
       return Array.from({ length: total }, (_, i) => ({
         destino: delivery.clientCity,
         product: item.product,
         notes: item.notes ?? undefined,
-        volumeIndex: i + 1,
-        volumeTotal: total,
+        volumeIndex: (i % perUnit) + 1,
+        volumeTotal: perUnit,
         weight: item.weight ?? undefined,
         deliverySequence: delivery.sequence,
         code: `${cargo.id}-${delivery.sequence}-${item.id}-${i + 1}`,
@@ -209,7 +211,7 @@ export class DeliveryDetail {
         productId: item.productId ?? null,
         product: item.product!,
         quantity: item.quantity!,
-        volumeCount: item.volumeCount ?? undefined,
+        volumeCount: item.volumeCount != null ? item.volumeCount * item.quantity! : undefined,
         weight: item.weight ?? null,
         notes: item.notes || undefined,
       })),
@@ -254,7 +256,7 @@ export class DeliveryDetail {
         code: item.code ?? '',
         product: item.product,
         quantity: item.quantity,
-        volumeCount: item.volumeCount ?? 1,
+        volumeCount: volumesPerUnit(item) ?? 1,
         weight: item.weight ?? null,
         notes: item.notes ?? '',
       })),
